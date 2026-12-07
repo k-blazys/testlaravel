@@ -1,0 +1,11 @@
+{
+  "resources/js/conference.js": {
+    "file": "assets/conference-rSge5P_k.js",
+    "name": "conference",
+    "src": "resources/js/conference.js",
+    "isEntry": true,
+    "css": [
+      "assets/conference-ClLRxic2.css"
+    ]
+  }
+}

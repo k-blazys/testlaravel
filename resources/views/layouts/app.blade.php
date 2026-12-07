@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ __('site.title') }}</title>
-    <link rel="stylesheet" href="{{ mix('css/conference.css') }}">
-    <script defer src="{{ mix('js/conference.js') }}"></script>
+    @vite('resources/js/conference.js')
+    
 </head>
 <body>
     <nav class="navbar navbar-expand-md navbar-dark bg-dark">

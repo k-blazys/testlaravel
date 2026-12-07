@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "mix --mix-config=webpack.mix.cjs --production",
+        "build": "vite build",
         "dev": "vite"
     },
     "devDependencies": {
