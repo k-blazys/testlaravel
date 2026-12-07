@@ -23,4 +23,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/users/{id}/edit', [UserController::class, 'edit'])->whereNumber('id')->name('users.edit');
     Route::put('/users/{id}', [UserController::class, 'update'])->whereNumber('id')->name('users.update');
     Route::get('/conferences', [ConferenceController::class, 'index'])->name('conferences.index');
+    Route::get('/conferences/create', [ConferenceController::class, 'create'])->name('conferences.create');
+    Route::post('/conferences', [ConferenceController::class, 'store'])->name('conferences.store');
+    Route::get('/conferences/{id}/edit', [ConferenceController::class, 'edit'])->whereNumber('id')->name('conferences.edit');
+    Route::put('/conferences/{id}', [ConferenceController::class, 'update'])->whereNumber('id')->name('conferences.update');
+    Route::delete('/conferences/{id}', [ConferenceController::class, 'destroy'])->whereNumber('id')->name('conferences.destroy');
 });
