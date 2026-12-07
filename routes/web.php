@@ -29,3 +29,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::put('/conferences/{id}', [ConferenceController::class, 'update'])->whereNumber('id')->name('conferences.update');
     Route::delete('/conferences/{id}', [ConferenceController::class, 'destroy'])->whereNumber('id')->name('conferences.destroy');
 });
+
+Route::middleware('guest')->group(function () {
+    Route::view('/login', 'auth.form', ['register' => false])->name('login');
+    Route::view('/register', 'auth.form', ['register' => true])->name('register');
+
+    Route::post('/login', [\App\Http\Controllers\AuthController::class, 'login'])
+        ->middleware('throttle:10,1')->name('login.store');
+    Route::post('/register', [\App\Http\Controllers\AuthController::class, 'register'])
+        ->name('register.store');
+});
+
+Route::post('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])
+    ->middleware('auth')->name('logout');
