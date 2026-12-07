@@ -2,23 +2,30 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Conference;
+
 class EmployeeController extends Controller
 {
     public function index()
     {
-        $conferences = session('conferences', config('conferences'));
+        $conferences = Conference::orderBy('date')->orderBy('time')
+            ->get()->keyBy('id')->all();
 
         return view('employee.index', ['conferences' => $conferences]);
     }
 
     public function show(int $id)
     {
-        $conferences = session('conferences', config('conferences'));
-        abort_unless(isset($conferences[$id]), 404);
+        $conference = Conference::findOrFail($id);
+
+        $participants = $conference->participants()
+            ->orderBy('last_name')->orderBy('name')->get()
+            ->map(fn ($user) => $user->name . ' ' . $user->last_name)
+            ->all();
 
         return view('employee.show', [
-            'conference' => $conferences[$id],
-            'participants' => session("registrations.$id", []),
+            'conference' => $conference,
+            'participants' => $participants,
         ]);
     }
 }

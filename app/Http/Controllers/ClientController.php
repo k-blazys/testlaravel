@@ -2,42 +2,56 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Conference;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
 class ClientController extends Controller
 {
     private function upcomingConferences()
     {
-        $conferences = session('conferences', config('conferences'));
+        $now = now();
+        $today = $now->toDateString();
+        $time = $now->format('H:i');
 
-        return array_filter($conferences, function ($conference) {
-            return $conference['date'].' '.$conference['time'] >= now()->format('Y-m-d H:i');
-        });
+        return Conference::where('date', '>=', $today)
+            ->where(function ($query) use ($today, $time) {
+                $query->where('date', '>', $today)
+                    ->orWhere('time', '>=', $time);
+            });
     }
 
-    public function index()
+    public function index(Request $request)
     {
+        $conferences = $this->upcomingConferences()
+            ->orderBy('date')->orderBy('time')->get()->keyBy('id')->all();
+
         return view('client.index', [
-            'conferences' => $this->upcomingConferences(),
+            'conferences' => $conferences,
+            'registeredIds' => $request->user()->conferences()->pluck('conferences.id')->all(),
         ]);
     }
 
-    public function show(int $id)
+    public function show(Request $request, int $id)
     {
-        $conferences = $this->upcomingConferences();
-        abort_unless(isset($conferences[$id]), 404);
+        $conference = $this->upcomingConferences()->findOrFail($id);
 
         return view('client.show', [
             'id' => $id,
-            'conference' => $conferences[$id],
+            'conference' => $conference,
+            'registeredIds' => $request->user()->conferences()->pluck('conferences.id')->all(),
         ]);
     }
 
-    public function register(int $id)
+    public function register(Request $request, int $id)
     {
-        $conferences = $this->upcomingConferences();
-        abort_unless(isset($conferences[$id]), 404);
+        $conference = $this->upcomingConferences()->findOrFail($id);
 
-        session()->put("registrations.$id.1", __('site.student'));
+        DB::table('conference_user')->insertOrIgnore([
+            'conference_id' => $conference->id,
+            'user_id' => $request->user()->id,
+        ]);
 
-        return redirect()->route('client.show', $id);
+        return redirect()->route('client.show', $conference->id);
     }
 }
