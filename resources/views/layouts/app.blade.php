@@ -17,8 +17,18 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse justify-content-end" id="menu">
-                <span class="navbar-text me-3">{{ __('site.student') }}</span>
-                <button class="btn btn-outline-light btn-sm" disabled>{{ __('site.logout') }}</button>
+                @auth
+                    <span class="navbar-text me-3">
+                        {{ auth()->user()->name }} {{ auth()->user()->last_name }}
+                    </span>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="btn btn-outline-light btn-sm" type="submit">{{ __('site.logout') }}</button>
+                    </form>
+                @else
+                    <a class="nav-link text-light me-3" href="{{ route('login') }}">{{ __('account.login') }}</a>
+                    <a class="nav-link text-light" href="{{ route('register') }}">{{ __('account.register') }}</a>
+                @endauth
             </div>
         </div>
     </nav>
